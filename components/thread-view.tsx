@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { useThoughts } from '@/lib/thoughts-context'
 import type { Thought, Topic } from '@/lib/types'
-import { MessageSquare, Trash2, Link2, GitBranch, FolderX } from 'lucide-react'
+import { MessageSquare, Trash2, Link2, GitBranch, FolderX, Search } from 'lucide-react'
 
 const COLORS = [
   '#3b82f6', '#60a5fa', '#2563eb', '#93c5fd', '#1d4ed8', '#bfdbfe', '#1e40af',
@@ -14,9 +14,24 @@ export function ThreadView() {
   const [selectedTopic, setSelectedTopic] = useState<Topic | null>(null)
   const [expandedParents, setExpandedParents] = useState<Set<string>>(new Set())
   const [topicToDelete, setTopicToDelete] = useState<Topic | null>(null)
+  const [searchQuery, setSearchQuery] = useState('')
+
+  // Filter topics based on search, exclude 'none' and 'general' topics
+  const filteredTopics = (searchQuery.trim() 
+    ? topics.filter(t => t.name.toLowerCase().includes(searchQuery.toLowerCase().trim()))
+    : topics
+  ).filter(t => t.name.toLowerCase() !== 'none' && t.name.toLowerCase() !== 'general')
+
+  // Get uncategorized thoughts (those in 'none' or 'general' topics)
+  const uncategorizedThoughts = thoughts.filter(t => {
+    const topicName = t.topic.toLowerCase()
+    return topicName === 'none' || topicName === 'general'
+  })
 
   const topicThoughts = selectedTopic 
-    ? getThoughtsByTopic(selectedTopic.name)
+    ? (selectedTopic.id === 'uncategorized' 
+        ? uncategorizedThoughts 
+        : getThoughtsByTopic(selectedTopic.name))
     : []
 
   const formatDate = (dateString: string) => {
@@ -159,13 +174,39 @@ export function ThreadView() {
 
   return (
     <div className="h-full flex bg-white">
-      {/* Topics sidebar */}
+      {/* Topics sidebar - goes to top */}
       <div className="w-72 border-r border-slate-100 flex flex-col bg-slate-50/50">
-        <div className="p-5 border-b border-slate-100">
-          <h2 className="text-sm font-medium text-slate-500 uppercase tracking-wide">Themes</h2>
+        <div className="p-4 border-b border-slate-100">
+          <h2 className="text-sm font-medium text-slate-500 uppercase tracking-wide mb-3">Themes</h2>
+          {/* Search bar */}
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+            <input
+              type="text"
+              placeholder="Search themes..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full pl-9 pr-3 py-2 bg-white border border-slate-200 rounded-xl text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"
+            />
+            {searchQuery && (
+              <button
+                onClick={() => setSearchQuery('')}
+                className="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded-full hover:bg-slate-100 text-slate-400 hover:text-slate-600"
+              >
+                <span className="sr-only">Clear</span>
+                <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            )}
+          </div>
         </div>
-        <div className="flex-1 overflow-hidden p-3 space-y-1">
-          {topics.map((topic, i) => {
+        <div className="flex-1 overflow-y-auto p-3 space-y-1">
+          {filteredTopics.length === 0 ? (
+            <div className="text-center py-8">
+              <p className="text-slate-400 text-sm">No themes found</p>
+            </div>
+          ) : filteredTopics.map((topic, i) => {
             const count = getThoughtsByTopic(topic.name).length
             const isSelected = selectedTopic?.id === topic.id
             const color = COLORS[i % COLORS.length]
@@ -213,11 +254,31 @@ export function ThreadView() {
               </div>
             )
           })}
+          
+          {/* Uncategorized section */}
+          {uncategorizedThoughts.length > 0 && !searchQuery && (
+            <div className="mt-4 pt-4 border-t border-slate-200">
+              <button
+                onClick={() => setSelectedTopic({ id: 'uncategorized', name: 'Uncategorized', color: '#94a3b8', thoughtCount: uncategorizedThoughts.length })}
+                className={`w-full flex items-center gap-2 px-3 py-2.5 rounded-xl transition-all ${
+                  selectedTopic?.id === 'uncategorized'
+                    ? 'bg-slate-600 text-white' 
+                    : 'hover:bg-slate-100 text-slate-600'
+                }`}
+              >
+                <div className={`w-2.5 h-2.5 rounded-full flex-shrink-0 ${selectedTopic?.id === 'uncategorized' ? 'bg-white/60' : 'bg-slate-400'}`} />
+                <span className="flex-1 text-left text-sm font-medium">Uncategorized</span>
+                <span className={`text-xs ${selectedTopic?.id === 'uncategorized' ? 'text-white/60' : 'text-slate-400'}`}>
+                  {uncategorizedThoughts.length}
+                </span>
+              </button>
+            </div>
+          )}
         </div>
       </div>
 
-      {/* Thoughts list */}
-      <div className="flex-1 overflow-hidden">
+      {/* Thoughts list - has padding for nav bar */}
+      <div className="flex-1 overflow-hidden pt-20">
         {selectedTopic ? (
           <div className="max-w-3xl mx-auto py-10 px-8">
             <div className="mb-10">

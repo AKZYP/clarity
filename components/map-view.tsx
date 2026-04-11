@@ -32,6 +32,8 @@ interface GraphNode {
   fy?: number
   x?: number
   y?: number
+  vx?: number
+  vy?: number
 }
 
 interface GraphLink {
@@ -60,40 +62,55 @@ export function MapView() {
     const nodes: GraphNode[] = []
     const links: GraphLink[] = []
     
-    // Create topic nodes (larger) - positioned in a circle
+    // Create topic nodes (larger) - will use radial force for circular layout
     topics.forEach((topic, i) => {
       const count = getThoughtsByTopic(topic.name).length
-      const angle = (i / Math.max(topics.length, 1)) * Math.PI * 2
-      const radius = 150
       
       nodes.push({
         id: topic.id,
         name: topic.name,
-        val: Math.max(25, Math.min(60, 25 + count * 2)),
+        val: Math.max(35, Math.min(75, 35 + count * 2)),
         color: getTopicColor(topic.name, i),
         type: 'topic',
         data: topic,
-        // Pre-position topics in a circle for better clustering
-        fx: Math.cos(angle) * radius,
-        fy: Math.sin(angle) * radius,
+        // No fx/fy - use radial force for circular arrangement
       })
     })
     
-    // Create thought nodes (smaller) attached to their topics
-    thoughts.forEach((thought, i) => {
+    // Create thought nodes - with initial orbital positions around their topic
+    const thoughtsByTopic: Record<string, number> = {}
+    thoughts.forEach((thought) => {
       const topicIndex = topics.findIndex(t => t.name === thought.topic)
       const topicColor = getTopicColor(thought.topic, topicIndex)
       const topic = topics.find(t => t.name === thought.topic)
       
+      // Track count per topic for orbital positioning
+      const topicKey = thought.topic
+      thoughtsByTopic[topicKey] = (thoughtsByTopic[topicKey] || 0) + 1
+      const thoughtIndexInTopic = thoughtsByTopic[topicKey] - 1
+      
+      // Calculate orbital position around the topic's position in circle
+      const topicAngle = (topicIndex / Math.max(topics.length, 1)) * Math.PI * 2
+      const topicRadius = Math.max(250, topics.length * 40)
+      const topicX = Math.cos(topicAngle) * topicRadius
+      const topicY = Math.sin(topicAngle) * topicRadius
+      
+      // Orbital offset from topic center
+      const orbitAngle = (thoughtIndexInTopic % 12) * (Math.PI * 2 / 12) + (Math.random() * 0.5)
+      const orbitRadius = 80 + (thought.depth || 0) * 25 + Math.random() * 40
+      
       nodes.push({
         id: thought.id,
         name: thought.content.slice(0, 50) + (thought.content.length > 50 ? '...' : ''),
-        val: Math.max(6, Math.min(12, 6 + thought.content.length / 50)),
+        val: Math.max(8, Math.min(16, 8 + thought.content.length / 30)),
         color: topicColor,
         type: 'thought',
         data: thought,
         parentId: thought.parentId,
         depth: thought.depth || 0,
+        // Initial orbital position around topic - will float freely via physics
+        x: topicX + Math.cos(orbitAngle) * orbitRadius,
+        y: topicY + Math.sin(orbitAngle) * orbitRadius,
       })
       
       // Link thought to its topic (strong pull)
@@ -229,8 +246,8 @@ export function MapView() {
       ctx.lineWidth = isSelected ? 2 / globalScale : 1 / globalScale
       ctx.stroke()
       
-      // ONLY show thought text when selected or hovered
-      if (isSelected || isHovered) {
+      // Show thought text only when zoomed in enough OR selected/hovered
+      if (globalScale > 2.5 || isSelected) {
         const fontSize = 11 / globalScale
         ctx.font = `500 ${fontSize}px system-ui, -apple-system, sans-serif`
         ctx.fillStyle = '#0f172a'
@@ -310,12 +327,12 @@ export function MapView() {
         linkLineDash={(link: any) => link.type === 'related' ? [5, 5] : []}
         warmupTicks={150}
         cooldownTicks={30}
-        d3VelocityDecay={0.15}
+        d3VelocityDecay={0.12}
         d3AlphaMin={0.001}
         enableZoomInteraction={true}
         enablePanInteraction={true}
-        minZoom={0.5}
-        maxZoom={4}
+        minZoom={0.1}
+        maxZoom={5}
       />
 
       {/* Info panel */}
