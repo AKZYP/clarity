@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback } from 'react'
 import { useAuth } from '@clerk/nextjs'
 import { supabase } from '@/lib/supabase'
 import { useThoughts } from '@/lib/thoughts-context'
-import { Sparkles, Edit2, Save, X, Brain, Target, Heart, Briefcase, MessageCircle, RefreshCw } from 'lucide-react'
+import { Sparkles, Edit2, Save, X, Brain, Target, Heart, Briefcase, MessageCircle, RefreshCw, Calendar, Mail, Database, CheckCircle2 } from 'lucide-react'
 
 interface PersonalityData {
   id?: string
@@ -389,6 +389,40 @@ Format as JSON with keys: traits, interests, goals, values, work_style, communic
                 </div>
               </div>
             )}
+          </div>
+
+          {/* Sync Status */}
+          <div className="mb-6 p-3 bg-green-50 rounded-xl border border-green-100">
+            <div className="flex items-center gap-2 mb-2">
+              <CheckCircle2 className="w-4 h-4 text-green-600" />
+              <span className="text-sm font-medium text-green-800">Synced</span>
+            </div>
+            <div className="flex flex-wrap gap-3">
+              <div className="flex items-center gap-1.5 px-2.5 py-1 bg-white rounded-lg border border-green-200">
+                <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none">
+                  <path d="M19 4H5a2 2 0 00-2 2v12a2 2 0 002 2h14a2 2 0 002-2V6a2 2 0 00-2-2z" fill="#4285F4"/>
+                  <path d="M7 12h10M7 8h10M7 16h6" stroke="white" strokeWidth="1.5" strokeLinecap="round"/>
+                </svg>
+                <span className="text-xs text-slate-700">Google Calendar</span>
+              </div>
+              <div className="flex items-center gap-1.5 px-2.5 py-1 bg-white rounded-lg border border-green-200">
+                <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none">
+                  <rect width="20" height="16" x="2" y="4" rx="2" fill="#EA4335"/>
+                  <path d="M2 8l10 6 10-6" stroke="white" strokeWidth="1.5" strokeLinejoin="round"/>
+                </svg>
+                <span className="text-xs text-slate-700">Gmail</span>
+              </div>
+              <div className="flex items-center gap-1.5 px-2.5 py-1 bg-white rounded-lg border border-green-200">
+                <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none">
+                  <path d="M6 14l6 3 8-4-6-3-8 4z" fill="#0066DA"/>
+                  <path d="M6 10l6 3 8-4-6-3-8 4z" fill="#00AC47"/>
+                  <path d="M6 14v4l6 3v-4L6 14z" fill="#EA4335"/>
+                  <path d="M20 10v8l-6 3v-8l6-3z" fill="#FFBA00"/>
+                  <path d="M6 14l6 3 8-4-6-3-8 4z" fill="#2684FC"/>
+                </svg>
+                <span className="text-xs text-slate-700">Google Drive</span>
+              </div>
+            </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
