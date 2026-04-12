@@ -194,7 +194,7 @@ export default function LandingPage() {
       <footer className="px-6 py-8 border-t border-slate-100">
         <div className="max-w-6xl mx-auto flex items-center justify-between">
           <span className="text-sm text-slate-400">clarity</span>
-          <span className="text-sm text-slate-400">© 2025</span>
+          <span className="text-sm text-slate-400">© 2026</span>
         </div>
       </footer>
     </div>
