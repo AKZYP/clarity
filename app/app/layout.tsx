@@ -6,11 +6,16 @@ export default async function AppLayout({
 }: {
   children: React.ReactNode
 }) {
-  const session = await auth()
+  try {
+    const session = await auth()
 
-  if (!session.userId) {
-    redirect('/')
+    if (!session.userId) {
+      redirect('/')
+    }
+
+    return <>{children}</>
+  } catch (error) {
+    console.error('Auth error in app layout:', error)
+    throw error
   }
-
-  return <>{children}</>
 }
