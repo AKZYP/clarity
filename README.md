@@ -12,7 +12,7 @@ Built during a hackathon sprint, this project demonstrates practical implementat
 
 ## Demo
 
-**Live Demo:** [Coming Soon]  
+**Live Demo:** [clarity-hackathon.vercel.app](https://clarity-hackathon.vercel.app/)  
 **Video Walkthrough:** [Coming Soon]
 
 ## Key Features
