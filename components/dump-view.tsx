@@ -64,7 +64,7 @@ export function DumpView() {
         setTopicName('')
       }, 2000)
     } catch (error) {
-      console.error('Failed to categorize:', error)
+      // Fallback to general topic if categorization fails
       await addThought(thought, 'general', selectedParent?.id || null)
       setTopicName('general')
       setInput('')

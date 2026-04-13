@@ -97,7 +97,7 @@ When recommending resources (articles, videos, books), consider their interests 
           }
         }
       } catch (error) {
-        console.error('OpenRouter error:', error)
+        // OpenRouter failed, will fallback
       }
     }
 
@@ -108,7 +108,6 @@ When recommending resources (articles, videos, books), consider their interests 
     }
     return Response.json({ answer })
   } catch (error) {
-    console.error('Ask API error:', error)
     return Response.json({ 
       answer: "I'm having trouble accessing your thoughts right now. Try again in a moment."
     })

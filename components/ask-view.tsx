@@ -64,7 +64,6 @@ export function AskView() {
         .order('updated_at', { ascending: false })
       
       if (error) {
-        console.error('Failed to load conversations:', JSON.stringify(error, null, 2))
         const errMsg = error.message || error.details || ''
         if (errMsg.includes('does not exist') || errMsg.includes('relation') || error.code === '42P01') {
           setDbError('Database not set up. Run the SQL schema in Supabase.')
@@ -89,7 +88,6 @@ export function AskView() {
         .single()
       
       if (error && error.code !== 'PGRST116') {
-        console.error('Failed to load personality:', error)
         return
       }
       
@@ -138,7 +136,6 @@ export function AskView() {
         })
       
       if (convError) {
-        console.error('Failed to save conversation:', JSON.stringify(convError, null, 2))
         // Check if table doesn't exist
         if (convError.message?.includes('does not exist') || convError.code === '42P01') {
           setDbError('Database table missing. Run SQL schema in Supabase.')
@@ -164,7 +161,6 @@ export function AskView() {
         })))
       
       if (msgError) {
-        console.error('Failed to save messages:', JSON.stringify(msgError, null, 2))
         return
       }
       
@@ -182,7 +178,7 @@ export function AskView() {
         setCurrentConversationId(conversationId)
       }
     } catch (error) {
-      console.error('Error saving conversation:', error)
+      // Silent fail - conversation won't be saved
     } finally {
       isSavingRef.current = false
     }
@@ -201,7 +197,6 @@ export function AskView() {
       .order('created_at', { ascending: true })
     
     if (error) {
-      console.error('Failed to load messages:', error)
       return
     }
     
@@ -236,7 +231,6 @@ export function AskView() {
       .eq('user_id', userId)
     
     if (error) {
-      console.error('Failed to delete conversation:', error)
       return
     }
     

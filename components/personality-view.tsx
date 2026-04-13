@@ -65,9 +65,7 @@ export function PersonalityView() {
           .eq('user_id', userId)
           .single()
         
-        if (error && error.code !== 'PGRST116') {
-          console.error('Failed to load personality:', error)
-        }
+        // Silently ignore PGRST116 (not found) errors
         
         if (data) {
           setPersonality({
@@ -83,7 +81,7 @@ export function PersonalityView() {
           })
         }
       } catch (err) {
-        console.error('Error loading personality:', err)
+        // Silent fail on load error
       } finally {
         setHasLoaded(true)
       }
@@ -113,9 +111,7 @@ export function PersonalityView() {
         updated_at: new Date().toISOString(),
       }, { onConflict: 'user_id' })
 
-    if (error) {
-      console.error('Failed to save personality:', error)
-    }
+    // Silent fail on save error
   }, [userId])
 
   // AI analysis of thoughts to generate personality insights
@@ -166,11 +162,11 @@ Format as JSON with keys: traits, interests, goals, values, work_style, communic
             await savePersonality(newPersonality)
           }
         } catch (e) {
-          console.error('Failed to parse AI analysis:', e)
+          // Silent fail on parse error
         }
       }
     } catch (error) {
-      console.error('Analysis failed:', error)
+      // Silent fail on analysis error
     } finally {
       setIsAnalyzing(false)
     }

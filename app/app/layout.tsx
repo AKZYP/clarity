@@ -15,7 +15,6 @@ export default async function AppLayout({
 
     return <>{children}</>
   } catch (error) {
-    console.error('Auth error in app layout:', error)
-    throw error
+    redirect('/')
   }
 }

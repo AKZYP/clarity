@@ -102,7 +102,7 @@ export function ThoughtsProvider({ children }: { children: ReactNode }) {
           }
         }
       } catch (error) {
-        console.error('Error loading data:', error)
+        // Silent fail on load error
       } finally {
         setIsLoading(false)
       }

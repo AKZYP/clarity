@@ -128,7 +128,6 @@ export async function POST(req: Request) {
       const result = await categorizeWithAI(thought, existingTopics || [], existingThoughts)
       return Response.json(result)
     } catch (error) {
-      console.error('AI categorization failed:', error)
       // AI failed, use local categorization
       const topic = categorizeLocally(thought, existingTopics || [])
       const related = existingThoughts ? findRelatedThoughts(thought, existingThoughts) : []
@@ -138,7 +137,6 @@ export async function POST(req: Request) {
       })
     }
   } catch (error) {
-    console.error('Categorization error:', error)
     return Response.json({ topic: 'general' })
   }
 }

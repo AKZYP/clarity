@@ -39,7 +39,7 @@ export function ThoughtInput({ onThoughtAdded }: Props) {
         onThoughtAdded?.(newThought.id)
       }
     } catch (error) {
-      console.error('Failed to categorize:', error)
+      // Fallback to general topic if categorization fails
       const newThought = await addThought(thought, 'general')
       setInput('')
       if (newThought) {

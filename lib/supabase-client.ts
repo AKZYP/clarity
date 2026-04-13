@@ -40,7 +40,6 @@ export async function fetchThoughts(): Promise<Thought[]> {
     .order('created_at', { ascending: false })
 
   if (error) {
-    console.error('Error fetching thoughts:', error)
     return []
   }
 
@@ -82,7 +81,6 @@ export async function addThoughtToDB(
     .single()
 
   if (error) {
-    console.error('Error adding thought:', error)
     return null
   }
 
@@ -106,7 +104,6 @@ export async function deleteThoughtFromDB(id: string): Promise<boolean> {
     .eq('id', id)
 
   if (error) {
-    console.error('Error deleting thought:', error)
     return false
   }
 
@@ -126,10 +123,8 @@ export async function fetchConnections(): Promise<{sourceId: string, targetId: s
     if (error) {
       // Table might not exist yet - return empty array gracefully
       if (error.code === '42P01') { // PostgreSQL code for undefined_table
-        console.warn('thought_connections table not found. Run the updated schema.')
         return []
       }
-      console.error('Error fetching connections:', error)
       return []
     }
 
@@ -139,7 +134,6 @@ export async function fetchConnections(): Promise<{sourceId: string, targetId: s
       strength: item.strength
     }))
   } catch (err) {
-    console.error('Unexpected error fetching connections:', err)
     return []
   }
 }
@@ -153,7 +147,6 @@ export async function addConnection(sourceId: string, targetId: string, strength
     .insert([{ source_id: sourceId, target_id: targetId, strength }])
 
   if (error) {
-    console.error('Error adding connection:', error)
     return false
   }
 
@@ -172,7 +165,6 @@ export async function findRelatedThoughts(thoughtId: string, threshold: number =
     .gte('strength', threshold)
 
   if (error) {
-    console.error('Error finding related thoughts:', error)
     return []
   }
 
@@ -191,7 +183,6 @@ export async function fetchTopics(): Promise<Topic[]> {
     .select('*')
 
   if (error) {
-    console.error('Error fetching topics:', error)
     return []
   }
 
@@ -224,7 +215,6 @@ export async function getOrCreateTopic(name: string, color: string): Promise<Top
       .single()
 
     if (error) {
-      console.error('Error updating topic:', error)
       return null
     }
 
@@ -244,7 +234,6 @@ export async function getOrCreateTopic(name: string, color: string): Promise<Top
     .single()
 
   if (error) {
-    console.error('Error creating topic:', error)
     return null
   }
 
@@ -300,7 +289,6 @@ export async function clearAllData(): Promise<boolean> {
     .neq('id', 'placeholder')
 
   if (thoughtsError || topicsError) {
-    console.error('Error clearing data:', thoughtsError || topicsError)
     return false
   }
 
